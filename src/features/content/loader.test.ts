@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { content, loadTopicBody } from './loader'
 
+const allTopics = content.subjects.flatMap((subject) => subject.topics)
+
 describe('loader de contenido real', () => {
   it('descubre el ciclo DAM y sus temas', () => {
     const dam = content.cycles.find((cycle) => cycle.slug === 'dam')
@@ -24,4 +26,14 @@ describe('loader de contenido real', () => {
     expect(body.startsWith('---')).toBe(false)
     expect(body).toContain('## Objetivos')
   })
+
+  it.each(allTopics.map((topic) => [topic.slug, topic] as const))(
+    'carga el cuerpo del tema %s',
+    async (_slug, topic) => {
+      const body = await loadTopicBody(topic.filePath)
+      expect(body.trim().length).toBeGreaterThan(0)
+      expect(body.startsWith('---')).toBe(false)
+      expect(body).toMatch(/^##\s+/m)
+    },
+  )
 })

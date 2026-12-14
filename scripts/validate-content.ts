@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import matter from 'gray-matter'
 import { buildContentIndex, type ContentFile } from '../src/features/content/build'
 import { DIRECTIVE_NAMES } from '../src/features/markdown/directives'
+import { normalizeCodeLanguage, UNHIGHLIGHTED_LANGUAGES } from '../src/lib/languages'
 
 const contentDir = fileURLToPath(new URL('../content', import.meta.url))
 const problems: string[] = []
@@ -46,11 +47,25 @@ function checkDirectives(source: string, file: string) {
 
   lines.forEach((line, index) => {
     const lineNumber = index + 1
-    const fenceMatch = /^\s*(```|~~~)/.exec(line)
+    const fenceMatch = /^\s*(```|~~~)\s*([^\s`]*)/.exec(line)
     if (fenceMatch) {
       const marker = fenceMatch[1]
-      if (!fence) fence = marker ?? null
-      else if (marker === fence) fence = null
+      if (!fence) {
+        fence = marker ?? null
+        const language = (fenceMatch[2] ?? '').trim().toLowerCase()
+        if (
+          language &&
+          !UNHIGHLIGHTED_LANGUAGES.has(language) &&
+          !normalizeCodeLanguage(language)
+        ) {
+          warnings.push(
+            `${file}:${lineNumber} lenguaje de código no soportado "${language}"; ` +
+              'se mostrará sin resaltar.',
+          )
+        }
+      } else if (marker === fence) {
+        fence = null
+      }
       return
     }
     if (fence) return
@@ -95,6 +110,29 @@ function checkDirectives(source: string, file: string) {
   }
 }
 
+function checkExerciseIds(source: string, file: string) {
+  const seen = new Map<string, number>()
+
+  source.split(/\r?\n/).forEach((line, index) => {
+    const match = /^:{3,}ejercicio\{([^}]*)\}/.exec(line)
+    if (!match) return
+
+    const id = /#([\w-]+)/.exec(match[1] ?? '')?.[1]
+    if (!id) return
+
+    const lineNumber = index + 1
+    const previous = seen.get(id)
+    if (previous) {
+      problems.push(
+        `${file}:${lineNumber} ID de ejercicio duplicado "${id}" ` +
+          `(ya usado en la línea ${previous}).`,
+      )
+    } else {
+      seen.set(id, lineNumber)
+    }
+  })
+}
+
 async function main() {
   const cycles: ContentFile[] = []
   const subjects: ContentFile[] = []
@@ -128,8 +166,11 @@ async function main() {
     for (const file of topicFiles) {
       const raw = await readFile(file, 'utf8')
       const parsed = matter(raw)
-      topics.push({ path: toVirtualPath(file), data: parsed.data })
-      checkDirectives(parsed.content, toVirtualPath(file))
+      const virtualPath = toVirtualPath(file)
+      topics.push({ path: virtualPath, data: parsed.data })
+      if (!parsed.content.trim()) problems.push(`${virtualPath}: el tema no tiene cuerpo.`)
+      checkDirectives(parsed.content, virtualPath)
+      checkExerciseIds(parsed.content, virtualPath)
     }
 
     const slug = relative(join(contentDir, 'asignaturas'), dir).split(sep).join('/')

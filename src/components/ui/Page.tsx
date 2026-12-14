@@ -1,5 +1,5 @@
 import { ChevronRight } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Link } from 'react-router'
 
 export interface Crumb {
@@ -39,15 +39,24 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
   )
 }
 
-export function PageMeta({ title, description }: { title: string; description?: string }) {
-  const documentTitle = title.endsWith('· Aula Abierta') ? title : `${title} · Aula Abierta`
+const DEFAULT_DESCRIPTION =
+  'Aula Abierta: apuntes, ejercicios y recursos de informática para alumnado de FP.'
 
-  return (
-    <>
-      <title>{documentTitle}</title>
-      {description ? <meta name="description" content={description} /> : null}
-    </>
-  )
+export function PageMeta({ title, description }: { title: string; description?: string }) {
+  const documentTitle =
+    title === 'Aula Abierta' || title.endsWith('· Aula Abierta') ? title : `${title} · Aula Abierta`
+
+  // Actualizamos las etiquetas que ya existen en index.html. Si las
+  // renderizáramos con React 19, se añadirían junto a las estáticas y el
+  // documento acabaría con dos <title> y dos <meta name="description">.
+  useEffect(() => {
+    document.title = documentTitle
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute('content', description ?? DEFAULT_DESCRIPTION)
+  }, [documentTitle, description])
+
+  return null
 }
 
 export function PageHeading({

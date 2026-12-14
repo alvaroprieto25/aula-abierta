@@ -72,6 +72,9 @@ jobs:
       - name: Validar contenido
         run: npm run validate
 
+      - name: Lint
+        run: npm run lint
+
       - name: Pruebas
         run: npm test
 

@@ -20,22 +20,25 @@ export function CodeBlock({ code, language }: CodeBlockProps) {
   const [copyState, setCopyState] = useState<CopyState>('idle')
   const timeout = useRef<ReturnType<typeof setTimeout> | null>(null)
   const requestKey = `${language}\u0000${code}`
+  // Un lenguaje desconocido (por ejemplo `text`) se muestra en texto plano; no
+  // es un error de resaltado y no debe mostrar el aviso.
+  const supported = normalizeLanguage(language) !== null
 
   useEffect(() => {
     let cancelled = false
 
     highlightCode(code, language)
       .then((html) => {
-        if (!cancelled) setResult({ key: requestKey, html, failed: html === null })
+        if (!cancelled) setResult({ key: requestKey, html, failed: supported && html === null })
       })
       .catch(() => {
-        if (!cancelled) setResult({ key: requestKey, html: null, failed: true })
+        if (!cancelled) setResult({ key: requestKey, html: null, failed: supported })
       })
 
     return () => {
       cancelled = true
     }
-  }, [code, language, requestKey])
+  }, [code, language, requestKey, supported])
 
   useEffect(() => {
     return () => {

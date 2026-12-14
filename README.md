@@ -43,18 +43,19 @@ La web queda disponible en `http://localhost:5173`.
 
 ### Scripts
 
-| Comando                                        | Qué hace                                                               |
-| ---------------------------------------------- | ---------------------------------------------------------------------- |
-| `npm run dev`                                  | Servidor de desarrollo con recarga en caliente                         |
-| `npm run build`                                | Valida el contenido, comprueba tipos, compila y genera `dist/404.html` |
-| `npm run preview`                              | Sirve la compilación de producción                                     |
-| `npm run typecheck`                            | Comprueba los tipos con TypeScript                                     |
-| `npm run lint`                                 | Analiza el código con ESLint                                           |
-| `npm run format`                               | Formatea con Prettier                                                  |
-| `npm test`                                     | Ejecuta las pruebas una vez                                            |
-| `npm run test:watch`                           | Pruebas en modo vigilancia                                             |
-| `npm run validate`                             | Valida ciclos, módulos, temas y directivas                             |
-| `npm run content:new -- <asignatura> "Título"` | Crea un tema nuevo a partir de una plantilla                           |
+| Comando                                        | Qué hace                                                                         |
+| ---------------------------------------------- | -------------------------------------------------------------------------------- |
+| `npm run dev`                                  | Servidor de desarrollo con recarga en caliente                                   |
+| `npm run build`                                | Valida, comprueba tipos, compila, genera `dist/404.html` y verifica el artefacto |
+| `npm run check:build`                          | Verifica que `dist/` contiene la aplicación compilada y todos los temas          |
+| `npm run preview`                              | Sirve la compilación de producción                                               |
+| `npm run typecheck`                            | Comprueba los tipos con TypeScript                                               |
+| `npm run lint`                                 | Analiza el código con ESLint                                                     |
+| `npm run format`                               | Formatea con Prettier                                                            |
+| `npm test`                                     | Ejecuta las pruebas una vez                                                      |
+| `npm run test:watch`                           | Pruebas en modo vigilancia                                                       |
+| `npm run validate`                             | Valida ciclos, módulos, temas y directivas                                       |
+| `npm run content:new -- <asignatura> "Título"` | Crea un tema nuevo a partir de una plantilla                                     |
 
 ## Estructura del proyecto
 
@@ -135,6 +136,18 @@ El archivo `dist/404.html` es una copia de `index.html` para que las rutas profu
 funcionen al recargar la página.
 
 ### Problemas frecuentes
+
+- **Pantalla en blanco o negra y el HTML servido contiene `/src/main.tsx`**: Pages está
+  publicando la rama en lugar del artefacto. El navegador recibe `/src/main.tsx` como
+  `application/octet-stream` y bloquea el módulo, así que React no arranca. Cambia
+  **Settings → Pages → Source** a **GitHub Actions** y vuelve a ejecutar el workflow.
+  Puedes comprobarlo con:
+
+  ```bash
+  curl -s https://<usuario>.github.io/<repositorio>/ | grep -c '/src/main.tsx'
+  ```
+
+  Debe devolver `0`. Si devuelve `1`, la web publicada sigue siendo el código fuente.
 
 - **`Get Pages site failed. Please verify that the repository has Pages enabled and configured to build using GitHub Actions`**:
   Pages no está activado o sigue configurado como _Deploy from a branch_. Ve a

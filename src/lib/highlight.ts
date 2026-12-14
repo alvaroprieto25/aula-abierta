@@ -1,11 +1,12 @@
 import { createHighlighterCore, type HighlighterCore } from 'shiki/core'
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
+import { normalizeCodeLanguage, type SupportedLanguage } from './languages'
 
 const THEME = 'github-dark-default'
 
 type LanguagePayload = Parameters<HighlighterCore['loadLanguage']>[0]
 
-const LANGUAGES: Record<string, () => Promise<{ default: unknown }>> = {
+const LANGUAGES: Record<SupportedLanguage, () => Promise<{ default: unknown }>> = {
   bash: () => import('@shikijs/langs/bash'),
   css: () => import('@shikijs/langs/css'),
   html: () => import('@shikijs/langs/html'),
@@ -24,24 +25,6 @@ const LANGUAGES: Record<string, () => Promise<{ default: unknown }>> = {
   yaml: () => import('@shikijs/langs/yaml'),
 }
 
-const ALIASES: Record<string, string> = {
-  conf: 'properties',
-  htm: 'html',
-  js: 'javascript',
-  jsx: 'javascript',
-  md: 'markdown',
-  mysql: 'sql',
-  postgres: 'sql',
-  postgresql: 'sql',
-  psql: 'sql',
-  py: 'python',
-  sh: 'bash',
-  shell: 'bash',
-  ts: 'typescript',
-  tsx: 'typescript',
-  yml: 'yaml',
-}
-
 const cache = new Map<string, string>()
 const loadedLanguages = new Set<string>()
 
@@ -56,12 +39,7 @@ function getHighlighter(): Promise<HighlighterCore> {
   return highlighterPromise
 }
 
-export function normalizeLanguage(language: string): string | null {
-  const normalized = language.trim().toLowerCase()
-  if (!normalized) return null
-  const resolved = ALIASES[normalized] ?? normalized
-  return resolved in LANGUAGES ? resolved : null
-}
+export const normalizeLanguage = normalizeCodeLanguage
 
 export async function highlightCode(code: string, language: string): Promise<string | null> {
   const lang = normalizeLanguage(language)

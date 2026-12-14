@@ -1,39 +1,57 @@
 import { useEffect, useId, useState } from 'react'
 
+type Theme = 'dark' | 'light'
+
 interface MermaidProps {
   code: string
 }
 
 interface MermaidResult {
-  code: string
+  key: string
   svg?: string
   error?: string
 }
 
+function currentTheme(): Theme {
+  return document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+}
+
 export function Mermaid({ code }: MermaidProps) {
   const reactId = useId()
+  const [theme, setTheme] = useState<Theme>(currentTheme)
   const [result, setResult] = useState<MermaidResult | null>(null)
+
+  // El conmutador cambia la clase del elemento <html>; observamos ese cambio
+  // para volver a dibujar los diagramas con el tema correcto.
+  useEffect(() => {
+    const observer = new MutationObserver(() => setTheme(currentTheme()))
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    })
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     let cancelled = false
-    const id = `mermaid-${reactId.replace(/[^a-zA-Z0-9]/g, '')}`
+    const key = `${theme}:${code}`
+    const id = `mermaid-${reactId.replace(/[^a-zA-Z0-9]/g, '')}-${theme}`
 
     import('mermaid')
       .then(async ({ default: mermaid }) => {
-        const dark = document.documentElement.classList.contains('dark')
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: 'strict',
-          theme: dark ? 'dark' : 'default',
+          theme: theme === 'dark' ? 'dark' : 'default',
           fontFamily: 'inherit',
         })
         const rendered = await mermaid.render(id, code)
-        if (!cancelled) setResult({ code, svg: rendered.svg })
+        if (!cancelled) setResult({ key, svg: rendered.svg })
       })
       .catch((reason: unknown) => {
         if (!cancelled) {
           setResult({
-            code,
+            key,
             error: reason instanceof Error ? reason.message : 'No se pudo dibujar el diagrama.',
           })
         }
@@ -42,9 +60,10 @@ export function Mermaid({ code }: MermaidProps) {
     return () => {
       cancelled = true
     }
-  }, [code, reactId])
+  }, [code, reactId, theme])
 
-  const current = result?.code === code ? result : null
+  const key = `${theme}:${code}`
+  const current = result?.key === key ? result : null
 
   if (current?.error) {
     return (

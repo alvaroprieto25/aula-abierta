@@ -21,6 +21,16 @@ describe('rutas de la aplicación', () => {
     expect(screen.getAllByText('DAM').length).toBeGreaterThan(0)
   })
 
+  it('no duplica el título en la portada', async () => {
+    renderAt('/')
+
+    await screen.findByRole('heading', {
+      level: 1,
+      name: /apuntes y ejercicios de informática/i,
+    })
+    expect(document.title).toBe('Aula Abierta')
+  })
+
   it('muestra el temario del módulo Acceso a Datos', async () => {
     renderAt('/dam/2/acceso-a-datos')
 
@@ -50,6 +60,11 @@ describe('rutas de la aplicación', () => {
       ),
     ).toBeInTheDocument()
     expect(await screen.findByText('Dimensionar un NAS')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /mostrar solución/i })).toBeInTheDocument()
+
+    const exercise = screen.getByText('Dimensionar un NAS').closest('section')
+    expect(exercise).not.toBeNull()
+    expect(
+      within(exercise as HTMLElement).getByRole('button', { name: /mostrar solución/i }),
+    ).toBeInTheDocument()
   }, 20_000)
 })
