@@ -6,8 +6,13 @@ import { contentPlugin } from './vite/content-plugin.ts'
 
 const src = fileURLToPath(new URL('./src', import.meta.url))
 
+// Vite espera que `base` termine en `/`. GitHub Pages entrega la ruta base sin
+// barra final (`/aula-abierta`), así que la normalizamos aquí.
+const rawBase = process.env.BASE_PATH?.trim()
+const base = rawBase ? (rawBase.endsWith('/') ? rawBase : `${rawBase}/`) : '/'
+
 export default defineConfig({
-  base: process.env.BASE_PATH || '/',
+  base,
   plugins: [contentPlugin(), react(), tailwindcss()],
   resolve: {
     alias: {

@@ -10,25 +10,64 @@ permissions:
   pages: write
   id-token: write
 
+# Un despliegue a la vez. No cancelamos el que esté en curso para no dejar
+# una publicación a medias.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Configurar Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
 
       - name: Instalar dependencias
         run: npm ci
+
+      # Pages debe publicarse desde GitHub Actions. Si está configurado como
+      # "Deploy from a branch", configure-pages falla con un error genérico;
+      # esta comprobación explica el problema antes de compilar.
+      - name: Comprobar configuración de Pages
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! status=$(curl -sS --max-time 30 -o "$RUNNER_TEMP/pages.json" -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages"); then
+            echo "::warning::No se pudo consultar la API de GitHub para comprobar Pages."
+            exit 0
+          fi
+
+          if [ "$status" = "404" ]; then
+            echo "::error title=GitHub Pages no está activado::Abre Settings → Pages, elige 'GitHub Actions' como origen y vuelve a ejecutar el workflow."
+            exit 1
+          fi
+
+          if [ "$status" != "200" ]; then
+            echo "::warning::No se pudo comprobar la configuración de Pages (HTTP $status)."
+            exit 0
+          fi
+
+          build_type=$(jq -r '.build_type' "$RUNNER_TEMP/pages.json")
+          if [ "$build_type" != "workflow" ]; then
+            echo "::error title=Origen de Pages incorrecto::El origen actual es '${build_type}'. Cambia Settings → Pages → Source a 'GitHub Actions' y vuelve a ejecutar el workflow."
+            exit 1
+          fi
+
+      - name: Configurar Pages
+        id: pages
+        uses: actions/configure-pages@v6
 
       - name: Validar contenido
         run: npm run validate
@@ -39,15 +78,17 @@ jobs:
       - name: Compilar
         run: npm run build
         env:
-          BASE_PATH: /${{ github.event.repository.name }}/
-
-      - name: Configurar Pages
-        uses: actions/configure-pages@v5
+          # configure-pages devuelve "/aula-abierta" en project pages y "" en
+          # un dominio propio. vite.config.ts normaliza la barra final.
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
 
       - name: Subir artefacto
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+          # Necesario para conservar dist/.nojekyll (y cualquier otro archivo
+          # oculto que se añada a public/).
+          include-hidden-files: true
 
   deploy:
     needs: build
@@ -58,4 +99,4 @@ jobs:
     steps:
       - name: Desplegar en GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

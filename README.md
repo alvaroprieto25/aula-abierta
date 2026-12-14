@@ -43,18 +43,18 @@ La web queda disponible en `http://localhost:5173`.
 
 ### Scripts
 
-| Comando                                        | Qué hace                                          |
-| ---------------------------------------------- | ------------------------------------------------- |
-| `npm run dev`                                  | Servidor de desarrollo con recarga en caliente    |
-| `npm run build` | Valida el contenido, comprueba tipos, compila y genera `dist/404.html` |
-| `npm run preview`                              | Sirve la compilación de producción                |
-| `npm run typecheck`                            | Comprueba los tipos con TypeScript                |
-| `npm run lint`                                 | Analiza el código con ESLint                      |
-| `npm run format`                               | Formatea con Prettier                             |
-| `npm test`                                     | Ejecuta las pruebas una vez                       |
-| `npm run test:watch`                           | Pruebas en modo vigilancia                        |
-| `npm run validate`                             | Valida ciclos, módulos, temas y directivas        |
-| `npm run content:new -- <asignatura> "Título"` | Crea un tema nuevo a partir de una plantilla      |
+| Comando                                        | Qué hace                                                               |
+| ---------------------------------------------- | ---------------------------------------------------------------------- |
+| `npm run dev`                                  | Servidor de desarrollo con recarga en caliente                         |
+| `npm run build`                                | Valida el contenido, comprueba tipos, compila y genera `dist/404.html` |
+| `npm run preview`                              | Sirve la compilación de producción                                     |
+| `npm run typecheck`                            | Comprueba los tipos con TypeScript                                     |
+| `npm run lint`                                 | Analiza el código con ESLint                                           |
+| `npm run format`                               | Formatea con Prettier                                                  |
+| `npm test`                                     | Ejecuta las pruebas una vez                                            |
+| `npm run test:watch`                           | Pruebas en modo vigilancia                                             |
+| `npm run validate`                             | Valida ciclos, módulos, temas y directivas                             |
+| `npm run content:new -- <asignatura> "Título"` | Crea un tema nuevo a partir de una plantilla                           |
 
 ## Estructura del proyecto
 
@@ -103,20 +103,46 @@ referenciarlo desde ambos archivos de ciclo.
 ## Publicación en GitHub Pages
 
 El flujo [`deploy.yml`](.github/workflows/deploy.yml) compila y publica la web en cada
-`push` a `main`.
+`push` a `main`. Antes de compilar comprueba que Pages esté usando GitHub Actions; si no,
+el workflow falla con un mensaje que indica exactamente qué cambiar.
+
+### Primera publicación
 
 1. Sube el proyecto a un repositorio de GitHub.
-2. En **Settings → Pages**, selecciona **GitHub Actions** como origen.
-3. Haz `push` a `main`. La acción calcula la ruta base a partir del nombre del repositorio.
+2. Abre **Settings → Pages** del repositorio.
+3. En **Build and deployment → Source**, selecciona **GitHub Actions**. No uses
+   _Deploy from a branch_: la rama contiene el código fuente, no la web compilada.
+4. Haz `push` a `main` o lanza el workflow manualmente desde **Actions →
+   Deploy to GitHub Pages → Run workflow**.
 
-Si publicas en una ruta distinta o usas un dominio propio, define `BASE_PATH` al compilar:
+La web quedará en `https://<usuario>.github.io/<repositorio>/`. Si ya habías publicado
+desde una rama, al cambiar el origen a **GitHub Actions** esa publicación se sustituye
+por la compilación de Vite.
+
+### Ruta base y dominio propio
+
+El workflow obtiene la ruta base de `actions/configure-pages`, por lo que funciona tanto
+en `https://<usuario>.github.io/<repositorio>/` como en un dominio propio. Para compilar
+manualmente en una ruta concreta:
 
 ```bash
 BASE_PATH=/mi-ruta/ npm run build
 ```
 
+`BASE_PATH` puede indicarse con o sin barra final: `vite.config.ts` la normaliza.
+
 El archivo `dist/404.html` es una copia de `index.html` para que las rutas profundas
 funcionen al recargar la página.
+
+### Problemas frecuentes
+
+- **`Get Pages site failed. Please verify that the repository has Pages enabled and configured to build using GitHub Actions`**:
+  Pages no está activado o sigue configurado como _Deploy from a branch_. Ve a
+  **Settings → Pages** y cambia el origen a **GitHub Actions**.
+- **La web muestra el código fuente o el `index.html` de la raíz**: Pages está publicando
+  la rama `main` en lugar del artefacto de Actions. Cambia el origen como se indica arriba.
+- **404 al recargar una ruta profunda**: comprueba que el despliegue haya subido
+  `dist/404.html`; `npm run build` lo genera automáticamente.
 
 ## Estado del contenido
 
