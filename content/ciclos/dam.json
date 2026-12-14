@@ -1,0 +1,19 @@
+{
+  "nombre": "Desarrollo de Aplicaciones Multiplataforma",
+  "siglas": "DAM",
+  "familia": "Informática y Comunicaciones",
+  "descripcion": "Ciclo de grado superior centrado en el desarrollo de aplicaciones informáticas para distintas plataformas, el acceso a datos y el despliegue de soluciones software.",
+  "orden": 10,
+  "cursos": [
+    {
+      "numero": 1,
+      "nombre": "Primer curso",
+      "asignaturas": []
+    },
+    {
+      "numero": 2,
+      "nombre": "Segundo curso",
+      "asignaturas": ["acceso-a-datos"]
+    }
+  ]
+}

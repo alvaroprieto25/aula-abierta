@@ -1,0 +1,15 @@
+{
+  "nombre": "Acceso a Datos",
+  "codigo": "0484",
+  "descripcion": "Persistencia de la información: sistemas de almacenamiento, ficheros, bases de datos relacionales y NoSQL, y componentes de acceso a datos.",
+  "resultados": [
+    "Implanta sistemas de almacenamiento analizando sus características y necesidades.",
+    "Desarrolla aplicaciones que gestionan información almacenada en ficheros.",
+    "Desarrolla aplicaciones que gestionan información almacenada en bases de datos relacionales.",
+    "Desarrolla aplicaciones que gestionan información almacenada en bases de datos orientadas a objetos.",
+    "Desarrolla aplicaciones que gestionan información almacenada en bases de datos documentales.",
+    "Desarrolla aplicaciones que gestionan información almacenada en bases de datos nativas XML.",
+    "Desarrolla aplicaciones que gestionan información almacenada en bases de datos objeto-relacionales.",
+    "Programa componentes de acceso a datos reutilizables."
+  ]
+}

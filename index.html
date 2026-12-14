@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Aula Abierta: apuntes, ejercicios y recursos de informática para alumnado de FP."
+    />
+    <meta name="theme-color" content="#020617" />
+    <title>Aula Abierta</title>
+    <script>
+      ;(() => {
+        try {
+          const stored = localStorage.getItem('aula-theme')
+          const dark = stored ? stored === 'dark' : true
+          document.documentElement.classList.toggle('dark', dark)
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+          document
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute('content', dark ? '#020617' : '#f8fafc')
+        } catch {
+          /* Sin localStorage: el tema oscuro del HTML se mantiene. */
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
