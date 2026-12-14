@@ -1,12 +1,15 @@
-import { BookOpen, Menu } from 'lucide-react'
+import { BookOpen, Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { Link } from 'react-router'
 import { ThemeToggle } from './ThemeToggle'
 
 interface TopbarProps {
   onOpenMenu: () => void
+  menuOpen: boolean
+  sidebarOpen: boolean
+  onToggleSidebar: () => void
 }
 
-export function Topbar({ onOpenMenu }: TopbarProps) {
+export function Topbar({ onOpenMenu, menuOpen, sidebarOpen, onToggleSidebar }: TopbarProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/85 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/80">
       <div className="mx-auto flex h-16 w-full max-w-[1500px] items-center gap-3 px-4 sm:px-6 lg:px-8">
@@ -15,8 +18,26 @@ export function Topbar({ onOpenMenu }: TopbarProps) {
           onClick={onOpenMenu}
           className="inline-flex size-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-100 lg:hidden dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-900"
           aria-label="Abrir menú de contenidos"
+          aria-expanded={menuOpen}
+          aria-controls="temario"
         >
           <Menu className="size-5" aria-hidden />
+        </button>
+
+        <button
+          type="button"
+          onClick={onToggleSidebar}
+          className="hidden size-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-100 lg:inline-flex dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-900"
+          aria-label={sidebarOpen ? 'Ocultar temario' : 'Mostrar temario'}
+          title={sidebarOpen ? 'Ocultar temario' : 'Mostrar temario'}
+          aria-expanded={sidebarOpen}
+          aria-controls="temario"
+        >
+          {sidebarOpen ? (
+            <PanelLeftClose className="size-5" aria-hidden />
+          ) : (
+            <PanelLeftOpen className="size-5" aria-hidden />
+          )}
         </button>
 
         <Link to="/" className="group flex items-center gap-2.5">

@@ -6,11 +6,12 @@ import { paths } from '@/features/content/urls'
 
 interface SidebarProps {
   open: boolean
+  desktopCollapsed: boolean
   onClose: () => void
   onNavigate: () => void
 }
 
-export function Sidebar({ open, onClose, onNavigate }: SidebarProps) {
+export function Sidebar({ open, desktopCollapsed, onClose, onNavigate }: SidebarProps) {
   const params = useParams()
   const activeCycle = params.cycleSlug
   const activeCourse = params.courseNumber
@@ -27,6 +28,10 @@ export function Sidebar({ open, onClose, onNavigate }: SidebarProps) {
     setManualOpen((current) => ({ ...current, [slug]: !(current[slug] ?? slug === activeCycle) }))
   }
 
+  const desktopClasses = desktopCollapsed
+    ? 'lg:hidden'
+    : 'lg:visible lg:sticky lg:top-16 lg:z-0 lg:h-[calc(100vh-4rem)] lg:translate-x-0'
+
   return (
     <>
       <div
@@ -38,8 +43,9 @@ export function Sidebar({ open, onClose, onNavigate }: SidebarProps) {
       />
 
       <aside
+        id="temario"
         aria-label="Temario"
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col border-r border-slate-200 bg-white transition-[transform,visibility] duration-200 dark:border-slate-800 dark:bg-slate-950 lg:visible lg:sticky lg:top-16 lg:z-0 lg:h-[calc(100vh-4rem)] lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col border-r border-slate-200 bg-white transition-[transform,visibility] duration-200 dark:border-slate-800 dark:bg-slate-950 ${desktopClasses} ${
           open ? 'visible translate-x-0' : 'invisible -translate-x-full'
         }`}
       >

@@ -6,13 +6,13 @@ como una aplicación estática, sin servidor ni base de datos.
 
 ## Características
 
-- Navegación por ciclo → curso → módulo → tema, con barra lateral siempre disponible.
+- Navegación por ciclo → curso → módulo → tema, con barra lateral plegable en escritorio y deslizante en pantallas pequeñas.
 - Temas en Markdown con tablas, bloques de código resaltados, fórmulas y diagramas Mermaid.
 - Directivas para notas, avisos, peligros y ejercicios con solución oculta.
 - Modo oscuro por defecto, con conmutador a modo claro.
-- Índice lateral de cada tema a partir de sus encabezados.
+- Índice lateral plegable en cada tema, con versión desplegable en móvil y tablet.
+- Preferencias de visualización de los paneles guardadas en el navegador.
 - Carga perezosa del cuerpo de los temas: el índice de navegación es ligero.
-- Diseño responsive con menú lateral deslizante en pantallas pequeñas.
 - Listo para publicarse en GitHub Pages mediante GitHub Actions.
 
 ## Tecnologías

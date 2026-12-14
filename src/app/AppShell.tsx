@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { Topbar } from '@/components/layout/Topbar'
+import { PANEL_STORAGE_KEYS, usePersistentBoolean } from '@/features/layout/usePersistentBoolean'
 
 export function AppShell() {
   const location = useLocation()
   const [menu, setMenu] = useState({ open: false, path: location.pathname })
   const menuOpen = menu.open && menu.path === location.pathname
+  const [sidebarOpen, setSidebarOpen] = usePersistentBoolean(PANEL_STORAGE_KEYS.sidebar, true)
 
   useEffect(() => {
     if (!location.hash) window.scrollTo(0, 0)
@@ -21,11 +23,17 @@ export function AppShell() {
         Saltar al contenido
       </a>
 
-      <Topbar onOpenMenu={() => setMenu({ open: true, path: location.pathname })} />
+      <Topbar
+        onOpenMenu={() => setMenu({ open: true, path: location.pathname })}
+        menuOpen={menuOpen}
+        sidebarOpen={sidebarOpen}
+        onToggleSidebar={() => setSidebarOpen((value) => !value)}
+      />
 
       <div className="mx-auto flex w-full max-w-[1500px]">
         <Sidebar
           open={menuOpen}
+          desktopCollapsed={!sidebarOpen}
           onClose={() => setMenu((value) => ({ ...value, open: false }))}
           onNavigate={() => setMenu((value) => ({ ...value, open: false }))}
         />

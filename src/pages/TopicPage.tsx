@@ -1,4 +1,12 @@
-import { ArrowLeft, ArrowRight, Clock } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronDown,
+  Clock,
+  List,
+  PanelRightClose,
+  PanelRightOpen,
+} from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { Markdown } from '@/components/content/Markdown'
@@ -13,6 +21,7 @@ import {
 } from '@/features/content/build'
 import { content, loadTopicBody } from '@/features/content/loader'
 import { paths } from '@/features/content/urls'
+import { PANEL_STORAGE_KEYS, usePersistentBoolean } from '@/features/layout/usePersistentBoolean'
 import { NotFoundPage } from './NotFoundPage'
 
 export function TopicPage() {
@@ -25,9 +34,11 @@ export function TopicPage() {
 
   const [loaded, setLoaded] = useState<{ path: string; body?: string; error?: string } | null>(null)
   const [headings, setHeadings] = useState<Heading[]>([])
+  const [tocOpen, setTocOpen] = usePersistentBoolean(PANEL_STORAGE_KEYS.toc, true)
   const articleRef = useRef<HTMLDivElement>(null)
 
   const filePath = topic?.filePath
+  const showToc = tocOpen && headings.length > 0
 
   useEffect(() => {
     if (!filePath) return
@@ -109,13 +120,39 @@ export function TopicPage() {
         ]}
       />
 
-      <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_15rem] xl:gap-12">
+      <div
+        className={
+          showToc
+            ? 'xl:grid xl:grid-cols-[minmax(0,1fr)_15rem] xl:gap-12'
+            : 'xl:mx-auto xl:max-w-3xl'
+        }
+      >
         <div className="min-w-0">
           <div className="max-w-3xl">
             <PageHeading
               eyebrow={`${subject.nombre} · ${course.nombre}`}
               title={topic.title}
               description={topic.description}
+              actions={
+                headings.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => setTocOpen((value) => !value)}
+                    aria-expanded={showToc}
+                    aria-controls="indice-tema"
+                    aria-label={showToc ? 'Ocultar índice' : 'Mostrar índice'}
+                    title={showToc ? 'Ocultar índice' : 'Mostrar índice'}
+                    className="hidden items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 xl:inline-flex dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white"
+                  >
+                    {showToc ? (
+                      <PanelRightClose className="size-4" aria-hidden />
+                    ) : (
+                      <PanelRightOpen className="size-4" aria-hidden />
+                    )}
+                    <span>Índice</span>
+                  </button>
+                ) : null
+              }
             >
               <div className="mt-4 flex flex-wrap gap-2">
                 {topic.duracion ? (
@@ -136,6 +173,31 @@ export function TopicPage() {
                 ))}
               </div>
             </PageHeading>
+
+            {headings.length > 0 ? (
+              <details className="group mt-6 mb-8 rounded-xl border border-slate-200 bg-white xl:hidden dark:border-slate-800 dark:bg-slate-900/60">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-slate-800 [&::-webkit-details-marker]:hidden dark:text-slate-200">
+                  <span className="inline-flex items-center gap-2">
+                    <List className="size-4 text-slate-500 dark:text-slate-400" aria-hidden />
+                    En esta página
+                  </span>
+                  <ChevronDown
+                    className="size-4 text-slate-400 transition-transform group-open:rotate-180"
+                    aria-hidden
+                  />
+                </summary>
+                <div
+                  className="border-t border-slate-200 px-4 py-4 dark:border-slate-800"
+                  onClick={(event) => {
+                    if ((event.target as HTMLElement).closest('a')) {
+                      event.currentTarget.closest('details')?.removeAttribute('open')
+                    }
+                  }}
+                >
+                  <TableOfContents headings={headings} showTitle={false} />
+                </div>
+              </details>
+            ) : null}
 
             {error ? (
               <div
@@ -198,11 +260,13 @@ export function TopicPage() {
           ) : null}
         </div>
 
-        <aside className="hidden xl:block">
-          <div className="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto pb-8">
-            <TableOfContents headings={headings} />
-          </div>
-        </aside>
+        {showToc ? (
+          <aside id="indice-tema" className="hidden xl:block">
+            <div className="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto pb-8">
+              <TableOfContents headings={headings} />
+            </div>
+          </aside>
+        ) : null}
       </div>
     </div>
   )

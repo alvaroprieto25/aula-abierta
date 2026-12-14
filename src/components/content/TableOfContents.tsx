@@ -8,9 +8,10 @@ export interface Heading {
 
 interface TableOfContentsProps {
   headings: Heading[]
+  showTitle?: boolean
 }
 
-export function TableOfContents({ headings }: TableOfContentsProps) {
+export function TableOfContents({ headings, showTitle = true }: TableOfContentsProps) {
   const [activeId, setActiveId] = useState<string | null>(headings[0]?.id ?? null)
 
   useEffect(() => {
@@ -21,6 +22,9 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
       .filter((element): element is HTMLElement => element !== null)
 
     if (elements.length === 0) return
+    // En navegadores antiguos o entornos de prueba puede no existir. El índice
+    // sigue siendo navegable; simplemente no resalta la sección visible.
+    if (typeof IntersectionObserver === 'undefined') return
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -45,9 +49,11 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
 
   return (
     <nav aria-label="En esta página" className="text-sm">
-      <p className="mb-3 text-[0.7rem] font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400">
-        En esta página
-      </p>
+      {showTitle ? (
+        <p className="mb-3 text-[0.7rem] font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400">
+          En esta página
+        </p>
+      ) : null}
       <ul className="space-y-1.5 border-l border-slate-200 dark:border-slate-800">
         {headings.map((heading) => {
           const active = heading.id === currentId
