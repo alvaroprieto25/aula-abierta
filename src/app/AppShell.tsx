@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
+import { PanelToggle } from '@/components/layout/PanelToggle'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { Topbar } from '@/components/layout/Topbar'
 import { PANEL_STORAGE_KEYS, usePersistentBoolean } from '@/features/layout/usePersistentBoolean'
@@ -26,8 +27,6 @@ export function AppShell() {
       <Topbar
         onOpenMenu={() => setMenu({ open: true, path: location.pathname })}
         menuOpen={menuOpen}
-        sidebarOpen={sidebarOpen}
-        onToggleSidebar={() => setSidebarOpen((value) => !value)}
       />
 
       <div className="mx-auto flex w-full max-w-[1500px]">
@@ -38,6 +37,16 @@ export function AppShell() {
           onNavigate={() => setMenu((value) => ({ ...value, open: false }))}
         />
 
+        <div className="hidden w-12 shrink-0 justify-center pt-8 lg:sticky lg:top-16 lg:z-20 lg:flex lg:h-[calc(100vh-4rem)]">
+          <PanelToggle
+            side="left"
+            open={sidebarOpen}
+            label="temario"
+            controls="temario"
+            onToggle={() => setSidebarOpen((value) => !value)}
+          />
+        </div>
+
         <main
           id="contenido"
           tabIndex={-1}
@@ -45,7 +54,7 @@ export function AppShell() {
         >
           <Outlet />
 
-          <footer className="mx-auto mt-16 max-w-6xl border-t border-slate-200 pt-6 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+          <footer className="mx-auto mt-16 max-w-6xl border-t border-slate-200 pt-6 text-xs text-slate-500 dark:border-line dark:text-muted">
             <p>
               Aula Abierta · Material educativo de informática para Formación Profesional. Contenido
               en constante ampliación.

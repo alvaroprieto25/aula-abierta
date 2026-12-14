@@ -21,7 +21,7 @@ export function Solution({ children }: SolutionProps) {
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
           aria-controls={contentId}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-brand-300 bg-white px-2.5 py-1 text-xs font-medium text-brand-800 transition hover:bg-brand-50 dark:border-brand-500/40 dark:bg-slate-900 dark:text-brand-200 dark:hover:bg-slate-800"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-brand-300 bg-white px-2.5 py-1 text-xs font-medium text-brand-800 transition hover:bg-brand-50 dark:border-brand-500/40 dark:bg-panel dark:text-brand-200 dark:hover:bg-panel-strong"
         >
           {open ? <EyeOff className="size-3.5" aria-hidden /> : <Eye className="size-3.5" aria-hidden />}
           {open ? 'Ocultar' : 'Mostrar solución'}
@@ -35,7 +35,7 @@ export function Solution({ children }: SolutionProps) {
           open ? 'blur-0 opacity-100 select-auto' : 'pointer-events-none blur-[6px] opacity-50 select-none'
         }`}
       >
-        <div className="prose prose-sm prose-slate max-w-none prose-p:my-2 prose-ul:my-2 prose-ol:my-2 dark:prose-invert">
+        <div className="prose prose-sm prose-slate max-w-none prose-p:my-2 prose-ul:my-2 prose-ol:my-2">
           {children}
         </div>
       </div>

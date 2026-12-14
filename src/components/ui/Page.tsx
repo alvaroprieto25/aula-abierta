@@ -10,7 +10,7 @@ export interface Crumb {
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
     <nav aria-label="Migas de pan" className="mb-4">
-      <ol className="flex flex-wrap items-center gap-1 text-sm text-slate-500 dark:text-slate-400">
+      <ol className="flex flex-wrap items-center gap-1 text-sm text-slate-500 dark:text-muted">
         {items.map((item, index) => {
           const last = index === items.length - 1
           return (
@@ -19,14 +19,14 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
               {item.to && !last ? (
                 <Link
                   to={item.to}
-                  className="rounded transition hover:text-slate-900 dark:hover:text-white"
+                  className="rounded transition hover:text-slate-900 dark:hover:text-ink"
                 >
                   {item.label}
                 </Link>
               ) : (
                 <span
                   aria-current={last ? 'page' : undefined}
-                  className="text-slate-700 dark:text-slate-300"
+                  className="text-slate-700 dark:text-body"
                 >
                   {item.label}
                 </span>
@@ -81,11 +81,11 @@ export function PageHeading({
       ) : null}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-3xl">
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-ink">
             {title}
           </h1>
           {description ? (
-            <p className="mt-3 text-base leading-relaxed text-slate-600 dark:text-slate-400">
+            <p className="mt-3 text-base leading-relaxed text-slate-600 dark:text-muted">
               {description}
             </p>
           ) : null}
@@ -105,9 +105,9 @@ export function Badge({
   variant?: 'neutral' | 'brand' | 'outline'
 }) {
   const styles = {
-    neutral: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+    neutral: 'bg-slate-100 text-slate-700 dark:bg-panel-muted dark:text-body',
     brand: 'bg-brand-100 text-brand-800 dark:bg-brand-500/15 dark:text-brand-200',
-    outline: 'border border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-400',
+    outline: 'border border-slate-200 text-slate-600 dark:border-line-strong dark:text-muted',
   }
 
   return (

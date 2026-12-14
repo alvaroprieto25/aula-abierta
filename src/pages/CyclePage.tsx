@@ -38,20 +38,20 @@ export function CyclePage() {
       <div className="space-y-12">
         {cycle.courses.map((course) => (
           <section key={course.numero} aria-labelledby={`curso-${course.numero}`}>
-            <div className="mb-4 flex items-baseline justify-between gap-4 border-b border-slate-200 pb-2 dark:border-slate-800">
+            <div className="mb-4 flex items-baseline justify-between gap-4 border-b border-slate-200 pb-2 dark:border-line">
               <h2
                 id={`curso-${course.numero}`}
-                className="text-lg font-bold tracking-tight text-slate-900 dark:text-white"
+                className="text-lg font-bold tracking-tight text-slate-900 dark:text-ink"
               >
                 {course.nombre}
               </h2>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
+              <span className="text-xs text-slate-500 dark:text-muted">
                 {course.subjects.length} módulos
               </span>
             </div>
             <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {course.subjects.length === 0 ? (
-                <li className="rounded-2xl border border-dashed border-slate-300 p-6 text-sm text-slate-500 sm:col-span-2 xl:col-span-3 dark:border-slate-700 dark:text-slate-400">
+                <li className="rounded-2xl border border-dashed border-slate-300 p-6 text-sm text-slate-500 sm:col-span-2 xl:col-span-3 dark:border-line-strong dark:text-muted">
                   Los módulos de este curso se irán publicando próximamente.
                 </li>
               ) : (

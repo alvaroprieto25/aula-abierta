@@ -11,23 +11,23 @@ export function Exercise({ id, title, children }: ExerciseProps) {
   return (
     <section
       id={id}
-      className="not-prose my-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/70"
+      className="not-prose my-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-line dark:bg-panel"
     >
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-slate-200 bg-slate-50/80 px-5 py-3 dark:border-slate-800 dark:bg-slate-900">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-slate-200 bg-slate-50/80 px-5 py-3 dark:border-line dark:bg-panel-muted">
         <PencilLine className="size-4 text-brand-600 dark:text-brand-400" aria-hidden />
         <span className="text-[0.7rem] font-bold tracking-widest text-brand-700 uppercase dark:text-brand-300">
           Ejercicio
         </span>
         {title ? (
-          <h3 className="text-base font-semibold text-slate-900 dark:text-white">{title}</h3>
+          <h3 className="text-base font-semibold text-slate-900 dark:text-ink">{title}</h3>
         ) : null}
         {id ? (
-          <span className="ml-auto font-mono text-xs text-slate-400 dark:text-slate-500">
+          <span className="ml-auto font-mono text-xs text-slate-400 dark:text-faint">
             #{id}
           </span>
         ) : null}
       </header>
-      <div className="prose prose-slate max-w-none px-5 py-4 prose-p:my-2 prose-ul:my-2 prose-ol:my-2 dark:prose-invert">
+      <div className="prose prose-slate max-w-none px-5 py-4 prose-p:my-2 prose-ul:my-2 prose-ol:my-2">
         {children}
       </div>
     </section>

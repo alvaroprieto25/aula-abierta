@@ -19,10 +19,8 @@ export function NotFoundPage({
       <p className="text-7xl font-bold tracking-tight text-brand-600 sm:text-8xl dark:text-brand-400">
         404
       </p>
-      <h1 className="mt-4 text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">
-        {title}
-      </h1>
-      <p className="mt-3 text-slate-600 dark:text-slate-400">{message}</p>
+      <h1 className="mt-4 text-2xl font-bold text-slate-900 sm:text-3xl dark:text-ink">{title}</h1>
+      <p className="mt-3 text-slate-600 dark:text-muted">{message}</p>
 
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link
@@ -36,7 +34,7 @@ export function NotFoundPage({
           <Link
             key={cycle.slug}
             to={paths.cycle(cycle)}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-line dark:bg-panel dark:text-ink dark:hover:bg-panel-strong"
           >
             {cycle.siglas}
             <ArrowLeft className="size-3.5 rotate-180" aria-hidden />

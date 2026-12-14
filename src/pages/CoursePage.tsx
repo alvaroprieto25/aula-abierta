@@ -40,7 +40,7 @@ export function CoursePage() {
 
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {course.subjects.length === 0 ? (
-          <li className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 sm:col-span-2 xl:col-span-3 dark:border-slate-700 dark:text-slate-400">
+          <li className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 sm:col-span-2 xl:col-span-3 dark:border-line-strong dark:text-muted">
             Todavía no hay módulos publicados en este curso.
           </li>
         ) : (

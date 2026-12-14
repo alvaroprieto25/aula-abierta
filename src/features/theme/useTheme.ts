@@ -14,7 +14,7 @@ function applyTheme(theme: Theme) {
   document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', dark ? '#020617' : '#f8fafc')
+    ?.setAttribute('content', dark ? '#121212' : '#f8fafc')
 }
 
 export function useTheme() {

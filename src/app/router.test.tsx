@@ -54,8 +54,13 @@ describe('rutas de la aplicación', () => {
       name: /apuntes y ejercicios de informática/i,
     })
 
+    const banner = screen.getByRole('banner', { name: 'Cabecera principal' })
+    expect(within(banner).queryByRole('button', { name: /temario/i })).not.toBeInTheDocument()
+    expect(within(banner).getByRole('link', { name: 'Aula Abierta' })).toBeInTheDocument()
+
     const hide = screen.getByRole('button', { name: 'Ocultar temario' })
     expect(hide).toHaveAttribute('aria-expanded', 'true')
+    expect(hide.closest('header')).toBeNull()
     expect(document.getElementById('temario')).not.toHaveClass('lg:hidden')
 
     await user.click(hide)
@@ -106,6 +111,12 @@ describe('rutas de la aplicación', () => {
 
     const hide = await screen.findByRole('button', { name: 'Ocultar índice' }, { timeout: 5_000 })
     expect(hide).toHaveAttribute('aria-expanded', 'true')
+    expect(hide.closest('header')).toBeNull()
+    expect(
+      within(screen.getByRole('banner', { name: 'Cabecera principal' })).queryByRole('button', {
+        name: /índice/i,
+      }),
+    ).not.toBeInTheDocument()
     expect(document.getElementById('indice-tema')).not.toBeNull()
 
     const mobileToc = document.querySelector('details')

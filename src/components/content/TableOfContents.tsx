@@ -50,11 +50,11 @@ export function TableOfContents({ headings, showTitle = true }: TableOfContentsP
   return (
     <nav aria-label="En esta página" className="text-sm">
       {showTitle ? (
-        <p className="mb-3 text-[0.7rem] font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400">
+        <p className="mb-3 text-[0.7rem] font-bold tracking-widest text-slate-500 uppercase dark:text-muted">
           En esta página
         </p>
       ) : null}
-      <ul className="space-y-1.5 border-l border-slate-200 dark:border-slate-800">
+      <ul className="space-y-1.5 border-l border-slate-200 dark:border-line">
         {headings.map((heading) => {
           const active = heading.id === currentId
           return (
@@ -67,7 +67,7 @@ export function TableOfContents({ headings, showTitle = true }: TableOfContentsP
                 } ${
                   active
                     ? 'border-brand-500 font-medium text-brand-700 dark:text-brand-300'
-                    : 'border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                    : 'border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:text-muted dark:hover:text-ink'
                 }`}
               >
                 {heading.text}

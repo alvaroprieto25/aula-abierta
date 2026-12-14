@@ -1,16 +1,9 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  ChevronDown,
-  Clock,
-  List,
-  PanelRightClose,
-  PanelRightOpen,
-} from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronDown, Clock, List } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { Markdown } from '@/components/content/Markdown'
 import { TableOfContents, type Heading } from '@/components/content/TableOfContents'
+import { PanelToggle } from '@/components/layout/PanelToggle'
 import { Badge, Breadcrumbs, PageHeading, PageMeta } from '@/components/ui/Page'
 import {
   findCourse,
@@ -38,7 +31,8 @@ export function TopicPage() {
   const articleRef = useRef<HTMLDivElement>(null)
 
   const filePath = topic?.filePath
-  const showToc = tocOpen && headings.length > 0
+  const hasToc = headings.length > 0
+  const showToc = tocOpen && hasToc
 
   useEffect(() => {
     if (!filePath) return
@@ -110,49 +104,32 @@ export function TopicPage() {
   return (
     <div className="mx-auto max-w-6xl">
       <PageMeta title={topic.title} description={topic.description} />
-      <Breadcrumbs
-        items={[
-          { label: 'Inicio', to: paths.home },
-          { label: cycle.siglas, to: paths.cycle(cycle) },
-          { label: course.nombre, to: paths.course(cycle, course) },
-          { label: subject.nombre, to: paths.subject(cycle, course, subject) },
-          { label: topic.title },
-        ]}
-      />
 
       <div
         className={
           showToc
-            ? 'xl:grid xl:grid-cols-[minmax(0,1fr)_15rem] xl:gap-12'
-            : 'xl:mx-auto xl:max-w-3xl'
+            ? 'xl:grid xl:grid-cols-[minmax(0,1fr)_2.5rem_15rem] xl:gap-x-4'
+            : hasToc
+              ? 'xl:mx-auto xl:grid xl:max-w-[52rem] xl:grid-cols-[minmax(0,1fr)_2.5rem] xl:gap-x-4'
+              : 'xl:mx-auto xl:max-w-3xl'
         }
       >
         <div className="min-w-0">
+          <Breadcrumbs
+            items={[
+              { label: 'Inicio', to: paths.home },
+              { label: cycle.siglas, to: paths.cycle(cycle) },
+              { label: course.nombre, to: paths.course(cycle, course) },
+              { label: subject.nombre, to: paths.subject(cycle, course, subject) },
+              { label: topic.title },
+            ]}
+          />
+
           <div className="max-w-3xl">
             <PageHeading
               eyebrow={`${subject.nombre} · ${course.nombre}`}
               title={topic.title}
               description={topic.description}
-              actions={
-                headings.length > 0 ? (
-                  <button
-                    type="button"
-                    onClick={() => setTocOpen((value) => !value)}
-                    aria-expanded={showToc}
-                    aria-controls="indice-tema"
-                    aria-label={showToc ? 'Ocultar índice' : 'Mostrar índice'}
-                    title={showToc ? 'Ocultar índice' : 'Mostrar índice'}
-                    className="hidden items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 xl:inline-flex dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white"
-                  >
-                    {showToc ? (
-                      <PanelRightClose className="size-4" aria-hidden />
-                    ) : (
-                      <PanelRightOpen className="size-4" aria-hidden />
-                    )}
-                    <span>Índice</span>
-                  </button>
-                ) : null
-              }
             >
               <div className="mt-4 flex flex-wrap gap-2">
                 {topic.duracion ? (
@@ -175,10 +152,10 @@ export function TopicPage() {
             </PageHeading>
 
             {headings.length > 0 ? (
-              <details className="group mt-6 mb-8 rounded-xl border border-slate-200 bg-white xl:hidden dark:border-slate-800 dark:bg-slate-900/60">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-slate-800 [&::-webkit-details-marker]:hidden dark:text-slate-200">
+              <details className="group mt-6 mb-8 rounded-xl border border-slate-200 bg-white xl:hidden dark:border-line dark:bg-panel">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-slate-800 [&::-webkit-details-marker]:hidden dark:text-ink">
                   <span className="inline-flex items-center gap-2">
-                    <List className="size-4 text-slate-500 dark:text-slate-400" aria-hidden />
+                    <List className="size-4 text-slate-500 dark:text-muted" aria-hidden />
                     En esta página
                   </span>
                   <ChevronDown
@@ -187,7 +164,7 @@ export function TopicPage() {
                   />
                 </summary>
                 <div
-                  className="border-t border-slate-200 px-4 py-4 dark:border-slate-800"
+                  className="border-t border-slate-200 px-4 py-4 dark:border-line"
                   onClick={(event) => {
                     if ((event.target as HTMLElement).closest('a')) {
                       event.currentTarget.closest('details')?.removeAttribute('open')
@@ -212,10 +189,7 @@ export function TopicPage() {
 
             {body ? (
               <div ref={articleRef}>
-                <Markdown
-                  source={body}
-                  className="prose prose-slate max-w-none dark:prose-invert"
-                />
+                <Markdown source={body} className="prose prose-slate max-w-none" />
               </div>
             ) : null}
           </div>
@@ -223,18 +197,18 @@ export function TopicPage() {
           {body ? (
             <nav
               aria-label="Temas anterior y siguiente"
-              className="mt-12 grid max-w-3xl gap-3 border-t border-slate-200 pt-6 sm:grid-cols-2 dark:border-slate-800"
+              className="mt-12 grid max-w-3xl gap-3 border-t border-slate-200 pt-6 sm:grid-cols-2 dark:border-line"
             >
               {previous ? (
                 <Link
                   to={paths.topic(cycle, course, subject, previous)}
-                  className="group rounded-xl border border-slate-200 bg-white p-4 transition hover:border-brand-300 dark:border-slate-800 dark:bg-slate-900/60 dark:hover:border-brand-500/50"
+                  className="group rounded-xl border border-slate-200 bg-white p-4 transition hover:border-brand-300 dark:border-line dark:bg-panel dark:hover:border-brand-500/50"
                 >
-                  <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-muted">
                     <ArrowLeft className="size-3.5" aria-hidden />
                     Anterior
                   </span>
-                  <span className="mt-1 block text-sm font-medium text-slate-900 group-hover:text-brand-700 dark:text-white dark:group-hover:text-brand-300">
+                  <span className="mt-1 block text-sm font-medium text-slate-900 group-hover:text-brand-700 dark:text-ink dark:group-hover:text-brand-300">
                     {previous.title}
                   </span>
                 </Link>
@@ -245,13 +219,13 @@ export function TopicPage() {
               {next ? (
                 <Link
                   to={paths.topic(cycle, course, subject, next)}
-                  className="group rounded-xl border border-slate-200 bg-white p-4 text-right transition hover:border-brand-300 sm:col-start-2 dark:border-slate-800 dark:bg-slate-900/60 dark:hover:border-brand-500/50"
+                  className="group rounded-xl border border-slate-200 bg-white p-4 text-right transition hover:border-brand-300 sm:col-start-2 dark:border-line dark:bg-panel dark:hover:border-brand-500/50"
                 >
-                  <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-muted">
                     Siguiente
                     <ArrowRight className="size-3.5" aria-hidden />
                   </span>
-                  <span className="mt-1 block text-sm font-medium text-slate-900 group-hover:text-brand-700 dark:text-white dark:group-hover:text-brand-300">
+                  <span className="mt-1 block text-sm font-medium text-slate-900 group-hover:text-brand-700 dark:text-ink dark:group-hover:text-brand-300">
                     {next.title}
                   </span>
                 </Link>
@@ -260,9 +234,24 @@ export function TopicPage() {
           ) : null}
         </div>
 
+        {hasToc ? (
+          <div className="hidden xl:sticky xl:top-24 xl:z-20 xl:flex xl:h-fit xl:justify-center xl:self-start">
+            <PanelToggle
+              side="right"
+              open={showToc}
+              label="índice"
+              controls="indice-tema"
+              onToggle={() => setTocOpen((value) => !value)}
+            />
+          </div>
+        ) : null}
+
         {showToc ? (
-          <aside id="indice-tema" className="hidden xl:block">
-            <div className="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto pb-8">
+          <aside
+            id="indice-tema"
+            className="hidden xl:sticky xl:top-24 xl:block xl:h-fit xl:self-start"
+          >
+            <div className="max-h-[calc(100vh-8rem)] overflow-y-auto pb-8">
               <TableOfContents headings={headings} />
             </div>
           </aside>
@@ -275,12 +264,12 @@ export function TopicPage() {
 function ArticleSkeleton() {
   return (
     <div aria-hidden className="animate-pulse space-y-4">
-      <div className="h-4 w-11/12 rounded bg-slate-200 dark:bg-slate-800" />
-      <div className="h-4 w-10/12 rounded bg-slate-200 dark:bg-slate-800" />
-      <div className="h-4 w-9/12 rounded bg-slate-200 dark:bg-slate-800" />
-      <div className="mt-8 h-4 w-7/12 rounded bg-slate-200 dark:bg-slate-800" />
-      <div className="h-4 w-11/12 rounded bg-slate-200 dark:bg-slate-800" />
-      <div className="h-4 w-8/12 rounded bg-slate-200 dark:bg-slate-800" />
+      <div className="h-4 w-11/12 rounded bg-slate-200 dark:bg-panel-strong" />
+      <div className="h-4 w-10/12 rounded bg-slate-200 dark:bg-panel-strong" />
+      <div className="h-4 w-9/12 rounded bg-slate-200 dark:bg-panel-strong" />
+      <div className="mt-8 h-4 w-7/12 rounded bg-slate-200 dark:bg-panel-strong" />
+      <div className="h-4 w-11/12 rounded bg-slate-200 dark:bg-panel-strong" />
+      <div className="h-4 w-8/12 rounded bg-slate-200 dark:bg-panel-strong" />
     </div>
   )
 }

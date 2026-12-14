@@ -37,7 +37,7 @@ export function Sidebar({ open, desktopCollapsed, onClose, onNavigate }: Sidebar
       <div
         onClick={onClose}
         aria-hidden
-        className={`fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm lg:hidden ${
+        className={`fixed inset-0 z-40 bg-backdrop backdrop-blur-sm lg:hidden ${
           open ? 'block' : 'hidden'
         }`}
       />
@@ -45,18 +45,18 @@ export function Sidebar({ open, desktopCollapsed, onClose, onNavigate }: Sidebar
       <aside
         id="temario"
         aria-label="Temario"
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col border-r border-slate-200 bg-white transition-[transform,visibility] duration-200 dark:border-slate-800 dark:bg-slate-950 ${desktopClasses} ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col border-r border-slate-200 bg-white transition-[transform,visibility] duration-200 dark:border-line dark:bg-canvas ${desktopClasses} ${
           open ? 'visible translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
-        <div className="flex h-16 items-center justify-between border-b border-slate-200 px-5 dark:border-slate-800 lg:h-14">
-          <span className="text-[0.7rem] font-bold tracking-widest text-slate-500 uppercase dark:text-slate-400">
+        <div className="flex h-16 items-center justify-between border-b border-slate-200 px-5 dark:border-line lg:h-14">
+          <span className="text-[0.7rem] font-bold tracking-widest text-slate-500 uppercase dark:text-muted">
             Temario
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex size-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 lg:hidden dark:hover:bg-slate-900"
+            className="inline-flex size-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 lg:hidden dark:hover:bg-panel-muted"
             aria-label="Cerrar menú"
           >
             <X className="size-4.5" aria-hidden />
@@ -80,17 +80,17 @@ export function Sidebar({ open, desktopCollapsed, onClose, onNavigate }: Sidebar
                       className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-semibold transition ${
                         isActiveCycle
                           ? 'bg-brand-50 text-brand-900 dark:bg-brand-500/10 dark:text-brand-200'
-                          : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900'
+                          : 'text-slate-700 hover:bg-slate-100 dark:text-body dark:hover:bg-panel-muted'
                       }`}
                     >
                       <span
                         aria-hidden
-                        className="grid size-7 shrink-0 place-items-center rounded-md bg-slate-900 text-[0.62rem] font-bold tracking-wide text-white dark:bg-slate-800"
+                        className="grid size-7 shrink-0 place-items-center rounded-md bg-slate-900 text-[0.62rem] font-bold tracking-wide text-white dark:bg-panel-muted"
                       >
                         {cycle.siglas}
                       </span>
                       <span className="truncate">{cycle.siglas}</span>
-                      <span className="ml-auto shrink-0 text-[0.68rem] font-normal text-slate-400 dark:text-slate-500">
+                      <span className="ml-auto shrink-0 text-[0.68rem] font-normal text-slate-400 dark:text-faint">
                         {cycle.courses.length} cursos
                       </span>
                     </Link>
@@ -100,7 +100,7 @@ export function Sidebar({ open, desktopCollapsed, onClose, onNavigate }: Sidebar
                       aria-expanded={expanded}
                       aria-controls={`cycle-${cycle.slug}`}
                       aria-label={`${expanded ? 'Ocultar' : 'Mostrar'} asignaturas de ${cycle.siglas}`}
-                      className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-900 dark:hover:text-slate-200"
+                      className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-panel-muted dark:hover:text-ink"
                     >
                       <ChevronDown
                         className={`size-4 transition-transform ${expanded ? 'rotate-180' : ''}`}
@@ -112,11 +112,11 @@ export function Sidebar({ open, desktopCollapsed, onClose, onNavigate }: Sidebar
                   <div
                     id={`cycle-${cycle.slug}`}
                     hidden={!expanded}
-                    className="mt-1 ml-3.5 border-l border-slate-200 pl-3 dark:border-slate-800"
+                    className="mt-1 ml-3.5 border-l border-slate-200 pl-3 dark:border-line"
                   >
                     {cycle.courses.map((course) => (
                       <div key={course.numero} className="mb-3">
-                        <p className="mb-1 px-1.5 text-[0.68rem] font-bold tracking-widest text-slate-400 uppercase dark:text-slate-500">
+                        <p className="mb-1 px-1.5 text-[0.68rem] font-bold tracking-widest text-slate-400 uppercase dark:text-faint">
                           {course.nombre}
                         </p>
                         <ul className="space-y-0.5">
@@ -134,18 +134,18 @@ export function Sidebar({ open, desktopCollapsed, onClose, onNavigate }: Sidebar
                                   aria-current={subjectActive && !activeTopic ? 'page' : undefined}
                                   className={`flex items-center gap-2 rounded-md px-1.5 py-1.5 text-sm transition ${
                                     subjectActive
-                                      ? 'bg-slate-100 font-medium text-slate-900 dark:bg-slate-800/80 dark:text-white'
-                                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-slate-200'
+                                      ? 'bg-slate-100 font-medium text-slate-900 dark:bg-panel-muted dark:text-ink'
+                                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-muted dark:hover:bg-panel-muted dark:hover:text-ink'
                                   }`}
                                 >
                                   <span className="min-w-0 flex-1 truncate">{subject.nombre}</span>
-                                  <span className="shrink-0 rounded bg-slate-100 px-1.5 text-[0.65rem] text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                                  <span className="shrink-0 rounded bg-slate-100 px-1.5 text-[0.65rem] text-slate-500 dark:bg-panel-muted dark:text-muted">
                                     {subject.topics.length}
                                   </span>
                                 </Link>
 
                                 {subjectActive && subject.topics.length > 0 ? (
-                                  <ul className="mt-1 mb-2 ml-1 space-y-0.5 border-l border-slate-200 pl-2 dark:border-slate-800">
+                                  <ul className="mt-1 mb-2 ml-1 space-y-0.5 border-l border-slate-200 pl-2 dark:border-line">
                                     {subject.topics.map((topic) => {
                                       const topicActive = topic.slug === activeTopic
                                       return (
@@ -157,7 +157,7 @@ export function Sidebar({ open, desktopCollapsed, onClose, onNavigate }: Sidebar
                                             className={`block rounded px-1.5 py-1 text-[0.8rem] leading-snug transition ${
                                               topicActive
                                                 ? 'font-medium text-brand-700 dark:text-brand-300'
-                                                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                                                : 'text-slate-500 hover:text-slate-900 dark:text-muted dark:hover:text-ink'
                                             }`}
                                           >
                                             {topic.title}

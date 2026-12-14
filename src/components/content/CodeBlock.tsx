@@ -63,15 +63,15 @@ export function CodeBlock({ code, language }: CodeBlockProps) {
   const label = normalizeLanguage(language) ?? language
 
   return (
-    <div className="not-prose group my-6 overflow-hidden rounded-xl border border-slate-800 bg-[#0d1117] shadow-sm">
+    <div className="not-prose group my-6 overflow-hidden rounded-xl border border-neutral-700 bg-[#181818] shadow-sm">
       <div className="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-2">
-        <span className="font-mono text-[0.7rem] tracking-widest text-slate-400 uppercase">
+        <span className="font-mono text-[0.7rem] tracking-widest text-neutral-400 uppercase">
           {label}
         </span>
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-slate-400 transition hover:bg-white/10 hover:text-white"
+          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-neutral-400 transition hover:bg-white/10 hover:text-white"
           aria-label="Copiar código"
         >
           {copyState === 'copied' ? (
@@ -95,13 +95,13 @@ export function CodeBlock({ code, language }: CodeBlockProps) {
           dangerouslySetInnerHTML={{ __html: html }}
         />
       ) : (
-        <pre className="code-highlight overflow-x-auto p-4 text-sm leading-relaxed text-slate-200">
+        <pre className="code-highlight overflow-x-auto p-4 text-sm leading-relaxed text-neutral-200">
           <code>{code}</code>
         </pre>
       )}
 
       {failed ? (
-        <p className="border-t border-white/10 px-4 py-2 text-xs text-slate-500">
+        <p className="border-t border-white/10 px-4 py-2 text-xs text-neutral-500">
           No se pudo resaltar el código de este bloque.
         </p>
       ) : null}

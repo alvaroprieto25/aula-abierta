@@ -41,11 +41,11 @@ export function Callout({ variant, title, children }: CalloutProps) {
 
   return (
     <aside className={`my-6 rounded-xl border p-4 ${style.classes}`}>
-      <div className="not-prose mb-1 flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+      <div className="not-prose mb-1 flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-ink">
         <Icon className={`size-4.5 shrink-0 ${style.iconClasses}`} aria-hidden />
         {title ?? style.label}
       </div>
-      <div className="prose-p:my-1 prose-p:text-sm prose-p:text-slate-700 prose-ul:my-2 prose-li:my-0.5 dark:prose-p:text-slate-300">
+      <div className="prose-p:my-1 prose-p:text-sm prose-p:text-slate-700 prose-ul:my-2 prose-li:my-0.5 dark:prose-p:text-body">
         {children}
       </div>
     </aside>
