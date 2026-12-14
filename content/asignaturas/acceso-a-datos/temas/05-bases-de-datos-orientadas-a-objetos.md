@@ -5,25 +5,543 @@ duracion: 5 h
 tags: [objetos, persistencia, db4o]
 ---
 
-## Qué veremos
+## Objetivos
 
-- Qué aporta el modelo orientado a objetos frente al relacional.
-- Identidad de objeto, referencias y ciclos.
-- Herencia y polimorfismo en la persistencia.
-- Consultas por ejemplo y lenguajes de consulta orientados a objetos.
-- Ventajas, limitaciones y casos de uso reales.
+- Explicar el desfase objeto-relacional y cómo lo abordan otros modelos.
+- Valorar ventajas e inconvenientes de las bases de datos que almacenan objetos.
+- Usar tipos estructurados en una base de datos **objeto-relacional** (PostgreSQL).
+- Persistir objetos simples y estructurados en una base de datos **orientada a objetos**.
+- Consultar, modificar y borrar objetos dentro de transacciones.
 
-:::nota{title="Tema en preparación"}
-Este tema está esbozado. Se completará con una base de datos orientada a objetos ejecutable
-y un proyecto de ejemplo.
+:::nota{title="Qué herramienta usamos"}
+**db4o**, muy citado en la bibliografía, está **descontinuado**: no lo uses en proyectos
+nuevos. En este tema los conceptos se practican con **ObjectDB**, una base de datos orientada a
+objetos en Java que se maneja con la API estándar **Jakarta Persistence**, y los tipos
+objeto-relacionales con **PostgreSQL**. ObjectDB es comercial y su edición gratuita limita el
+número de clases y objetos: revisa la licencia antes de usarlo fuera del aula.
 :::
 
-## Esquema provisional
+## El desfase objeto-relacional
 
-1. Del modelo relacional al modelo de objetos.
-2. Almacenamiento de grafos de objetos.
-3. Identificadores y relaciones.
-4. Herencia y composición.
-5. Consultas.
-6. Transacciones y concurrencia.
-7. Cuándo elegir una base de datos orientada a objetos.
+Los programas trabajan con objetos; las bases relacionales, con tablas. Traducir entre ambos
+mundos tiene un coste (*impedance mismatch*).
+
+| En el modelo de objetos | En el modelo relacional |
+| --- | --- |
+| Objeto con identidad propia | Fila identificada por el valor de su clave |
+| Referencias directas | Claves ajenas y `JOIN` |
+| Colecciones | Tablas relacionadas o intermedias |
+| Herencia y polimorfismo | No existen: hay que simularlos |
+| Objetos compuestos | Columnas repartidas o varias tablas |
+| Comportamiento (métodos) | Procedimientos aparte |
+
+Hay tres respuestas:
+
+```mermaid
+flowchart TD
+  P["Objetos en memoria"] --> A["Orientada a objetos<br/>guarda los objetos tal cual"]
+  P --> B["Objeto-relacional<br/>tablas con tipos complejos"]
+  P --> C["ORM sobre relacional<br/>tema 8"]
+```
+
+## Bases de datos orientadas a objetos
+
+Un **SGBDOO** almacena objetos conservando identidad, estado, relaciones y jerarquía de clases.
+El *Manifiesto de las bases de datos orientadas a objetos* (Atkinson y otros, 1989) exige, entre
+otras cosas: objetos complejos, identidad, encapsulación, tipos y clases, herencia,
+extensibilidad, persistencia, concurrencia, recuperación y consultas.
+
+### El estándar ODMG
+
+El grupo ODMG definió (versión 3.0, año 2000):
+
+- **ODL**: lenguaje de definición de objetos.
+- **OQL**: lenguaje de consulta, similar a SQL.
+- **Enlaces** (*bindings*) con C++, Smalltalk y Java.
+
+El grupo ya no existe, pero su influencia llega a JDO y a Jakarta Persistence.
+
+```text
+class Alumno (extent alumnos, key email) {
+  attribute string nombre;
+  attribute string email;
+  relationship Curso curso inverse Curso::alumnos;
+};
+
+select a.nombre from a in alumnos where a.curso.nombre = "2º DAM"
+```
+
+### Identidad de objeto
+
+Cada objeto persistente tiene un **OID** asignado por el sistema, independiente de sus valores.
+
+| Concepto | Pregunta que responde |
+| --- | --- |
+| Identidad (`==`) | ¿Es el mismo objeto? |
+| Igualdad (`equals`) | ¿Tiene el mismo contenido? |
+| OID | ¿Qué objeto persistente es? |
+
+Dos alumnos pueden llamarse igual y ser objetos distintos. Si un objeto referencia a otro, se
+guarda la referencia: no hay que reconstruirla con un `JOIN`, se **navega**.
+
+### Ventajas e inconvenientes
+
+| Ventajas | Inconvenientes |
+| --- | --- |
+| Sin desfase entre programa y almacén | Poca adopción y ecosistema reducido |
+| Navegación rápida por referencias | Menos herramientas de administración e informes |
+| Herencia y estructuras complejas naturales | Acoplada al lenguaje y al diseño de clases |
+| Menos código de traducción | Estándares débiles y poca portabilidad |
+| | Las consultas masivas no relacionadas con el grafo pueden ser peores |
+
+**Casos de uso:** diseño asistido (CAD/CAM), modelos científicos, configuración de equipos de
+telecomunicaciones, grafos de objetos complejos y aplicaciones embebidas.
+
+| Producto | Lenguaje | Situación |
+| --- | --- | --- |
+| ObjectDB | Java | Activo, comercial |
+| ObjectBox | Móvil y embebido | Activo |
+| Versant, Objectivity/DB | C++, Java | Nichos industriales |
+| db4o | Java, .NET | Descontinuado |
+
+## Bases de datos objeto-relacionales
+
+Un **SGBDOR** mantiene las tablas y SQL, pero añade tipos definidos por el usuario, arrays,
+herencia y funciones. Oracle y PostgreSQL son los ejemplos habituales; SQL:1999 introdujo estas
+características en el estándar.
+
+### Tipos compuestos, dominios y enumerados en PostgreSQL
+
+```sql
+DROP TABLE IF EXISTS profesores_fp, personas CASCADE;
+DROP TYPE IF EXISTS direccion, turno CASCADE;
+DROP DOMAIN IF EXISTS correo CASCADE;
+
+CREATE TYPE direccion AS (
+  calle  VARCHAR(80),
+  ciudad VARCHAR(40),
+  cp     CHAR(5)
+);
+
+CREATE TYPE turno AS ENUM ('MANANA', 'TARDE');
+
+CREATE DOMAIN correo AS VARCHAR(120)
+  CHECK (VALUE ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+CREATE TABLE personas (
+  id        INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  nombre    VARCHAR(80) NOT NULL,
+  email     correo,
+  domicilio direccion,
+  telefonos TEXT[],
+  turno     turno DEFAULT 'MANANA'
+);
+
+INSERT INTO personas (nombre, email, domicilio, telefonos)
+VALUES ('Ana', 'ana@example.com',
+        ROW('Calle Mayor 1', 'Murcia', '30001'),
+        ARRAY['600111222', '968000111']);
+```
+
+```sql
+-- Campos de un tipo compuesto: los paréntesis son obligatorios
+SELECT nombre, (domicilio).ciudad FROM personas WHERE (domicilio).cp = '30001';
+
+-- Arrays: el primer índice es 1
+SELECT nombre, telefonos[1] FROM personas WHERE '600111222' = ANY (telefonos);
+
+UPDATE personas SET domicilio.ciudad = 'Cartagena' WHERE nombre = 'Ana';
+UPDATE personas SET telefonos = array_append(telefonos, '611222333') WHERE nombre = 'Ana';
+```
+
+### Herencia de tablas
+
+```sql
+CREATE TABLE profesores_fp (
+  departamento VARCHAR(40)
+) INHERITS (personas);
+
+INSERT INTO profesores_fp (nombre, departamento) VALUES ('Luis', 'Informática');
+
+SELECT nombre FROM personas;        -- incluye a los profesores
+SELECT nombre FROM ONLY personas;   -- solo las filas propias
+```
+
+:::aviso{title="Límites de la herencia"}
+Las restricciones de clave primaria, unicidad y clave ajena **no se heredan** a las tablas
+hijas. Úsala sabiendo que no equivale a la herencia de Java.
+:::
+
+### Objetos estructurados desde JDBC
+
+```java
+import java.sql.Array;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.Arrays;
+
+public class PersonaObjetoRelacional {
+    public record Direccion(String calle, String ciudad, String cp) { }
+
+    public static void insertar(String nombre, Direccion d, String... telefonos)
+            throws SQLException {
+        String sql = """
+                INSERT INTO personas (nombre, domicilio, telefonos)
+                VALUES (?, ROW(?, ?, ?)::direccion, ?)
+                """;
+        try (Connection con = Conexion.abrir()) {
+            con.setAutoCommit(false);
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
+                ps.setString(1, nombre);
+                ps.setString(2, d.calle());
+                ps.setString(3, d.ciudad());
+                ps.setString(4, d.cp());
+                Array array = con.createArrayOf("text", telefonos);
+                ps.setArray(5, array);
+                ps.executeUpdate();
+                con.commit();
+            } catch (SQLException e) {
+                con.rollback();
+                throw e;
+            }
+        }
+    }
+
+    public static void listar() throws SQLException {
+        String sql = """
+                SELECT nombre, (domicilio).calle, (domicilio).ciudad, (domicilio).cp, telefonos
+                FROM personas WHERE domicilio IS NOT NULL ORDER BY nombre
+                """;
+        try (Connection con = Conexion.abrir();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                var d = new Direccion(rs.getString("calle"), rs.getString("ciudad"),
+                        rs.getString("cp"));
+                Array array = rs.getArray("telefonos");
+                String telefonos = array == null ? "[]"
+                        : Arrays.toString((String[]) array.getArray());
+                System.out.println(rs.getString("nombre") + " " + d + " " + telefonos);
+            }
+        }
+    }
+}
+```
+
+La clase `Conexion` es la del tema 4. Desglosar el tipo compuesto en la consulta evita analizar
+a mano su representación textual.
+
+## Persistir objetos con ObjectDB
+
+### Dependencia
+
+```xml
+<repositories>
+  <repository>
+    <id>objectdb</id>
+    <url>https://m2.objectdb.com</url>
+  </repository>
+</repositories>
+<dependencies>
+  <dependency>
+    <groupId>com.objectdb</groupId>
+    <artifactId>objectdb-jk</artifactId>
+    <version>2.9.6</version>
+  </dependency>
+</dependencies>
+```
+
+No hay tablas, ni SQL de creación, ni mapeo: la base de datos es un fichero `.odb` que se crea
+al abrirlo.
+
+### Clases persistentes
+
+```java
+import jakarta.persistence.Embeddable;
+
+@Embeddable
+public class Direccion {
+    private String calle;
+    private String ciudad;
+
+    protected Direccion() { }
+
+    public Direccion(String calle, String ciudad) {
+        this.calle = calle;
+        this.ciudad = ciudad;
+    }
+
+    public String getCiudad() {
+        return ciudad;
+    }
+}
+```
+
+```java
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+
+@Entity
+public class Persona {
+    @Id @GeneratedValue
+    private Long id;
+    private String nombre;
+    private Direccion domicilio;          // objeto estructurado
+
+    protected Persona() { }
+
+    public Persona(String nombre, Direccion domicilio) {
+        this.nombre = nombre;
+        this.domicilio = domicilio;
+    }
+
+    public Long getId() { return id; }
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+    public Direccion getDomicilio() { return domicilio; }
+}
+```
+
+```java
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.ManyToMany;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+public class Profesor extends Persona {       // herencia sin configuración adicional
+    @ManyToMany(cascade = CascadeType.PERSIST)
+    private List<Grupo> grupos = new ArrayList<>();
+
+    protected Profesor() { }
+
+    public Profesor(String nombre, Direccion domicilio) {
+        super(nombre, domicilio);
+    }
+
+    public void asignar(Grupo g) { grupos.add(g); }
+    public List<Grupo> getGrupos() { return grupos; }
+}
+```
+
+```java
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+
+@Entity
+public class Grupo {
+    @Id @GeneratedValue
+    private Long id;
+    private String nombre;
+
+    protected Grupo() { }
+
+    public Grupo(String nombre) { this.nombre = nombre; }
+
+    public String getNombre() { return nombre; }
+}
+```
+
+### Conexión, transacciones y CRUD
+
+`EntityManagerFactory` representa la base de datos y `EntityManager`, una sesión de trabajo.
+
+```java
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
+
+public class DemoObjetos {
+    public static void main(String[] args) {
+        try (EntityManagerFactory emf =
+                     Persistence.createEntityManagerFactory("objectdb:academia.odb");
+             EntityManager em = emf.createEntityManager()) {
+
+            // Crear
+            em.getTransaction().begin();
+            var profesor = new Profesor("Lucía", new Direccion("Gran Vía 2", "Murcia"));
+            profesor.asignar(new Grupo("2º DAM"));
+            em.persist(profesor);                  // el grupo se guarda en cascada
+            em.getTransaction().commit();
+
+            // Recuperar por identificador y navegar
+            Persona p = em.find(Persona.class, profesor.getId());
+            System.out.println(p.getNombre() + " de " + p.getDomicilio().getCiudad());
+
+            // Consultar con JPQL (hermano de OQL)
+            var consulta = em.createQuery(
+                    "SELECT x FROM Profesor x WHERE x.domicilio.ciudad = :ciudad",
+                    Profesor.class);
+            consulta.setParameter("ciudad", "Murcia");
+            for (Profesor x : consulta.getResultList()) {
+                x.getGrupos().forEach(g -> System.out.println(x.getNombre() + ": "
+                        + g.getNombre()));
+            }
+
+            // Modificar: basta cambiar el objeto dentro de una transacción
+            em.getTransaction().begin();
+            profesor.setNombre("Lucía Martínez");
+            em.getTransaction().commit();
+
+            // Borrar
+            em.getTransaction().begin();
+            em.remove(profesor);
+            em.getTransaction().commit();
+        }
+    }
+}
+```
+
+:::nota{title="Persistencia por alcance"}
+En muchos SGBDOO, guardar un objeto guarda también los que alcanza desde él. En Jakarta
+Persistence esto se declara con `cascade`; sin ello, referenciar una entidad no persistida
+produce un error.
+:::
+
+### Ciclo de vida de un objeto
+
+```mermaid
+stateDiagram-v2
+  [*] --> Nuevo: new
+  Nuevo --> Gestionado: persist
+  Gestionado --> Eliminado: remove
+  Gestionado --> Separado: close o detach
+  Separado --> Gestionado: merge devuelve una copia gestionada
+  Eliminado --> [*]: commit
+```
+
+### Consultas
+
+| Estilo | Ejemplo |
+| --- | --- |
+| Por identificador | `em.find(Persona.class, 1L)` |
+| Lenguaje declarativo (OQL, JPQL) | `SELECT p FROM Persona p WHERE p.nombre LIKE 'A%'` |
+| Por ejemplo (QBE, propio de db4o) | Se entrega un objeto plantilla y se devuelven los que coinciden |
+| Nativas en el lenguaje | Predicados Java sobre los objetos |
+
+Una consulta sobre `Persona` devuelve también los `Profesor`: es **polimórfica**.
+
+### Transacciones y concurrencia
+
+Se aplican las propiedades ACID. Con **bloqueo optimista**, un atributo `@Version` detecta que
+otro usuario modificó el objeto y el `commit` falla; el **pesimista** bloquea el objeto al
+leerlo (`LockModeType.PESSIMISTIC_WRITE`).
+
+```java
+import jakarta.persistence.EntityManager;
+
+public class Transaccion {
+    public static void renombrar(EntityManager em, long id, String nombre) {
+        var tx = em.getTransaction();
+        try {
+            tx.begin();
+            Persona p = em.find(Persona.class, id);
+            p.setNombre(nombre);
+            tx.commit();
+        } finally {
+            if (tx.isActive()) tx.rollback();
+        }
+    }
+}
+```
+
+## Cuándo elegir cada opción
+
+| Situación | Recomendación |
+| --- | --- |
+| Datos tabulares, informes, varias aplicaciones | Relacional |
+| Relacional con algunos tipos complejos | Objeto-relacional o columnas `JSONB` |
+| Aplicación orientada a objetos sobre una base relacional | ORM (tema 8) |
+| Grafo de objetos complejo, un solo lenguaje, navegación intensiva | Orientada a objetos |
+
+## Pruebas y documentación
+
+Usa una base desechable (un fichero `.odb` en un directorio temporal), prueba el alta, la
+recuperación tras **cerrar y reabrir**, la modificación, el borrado y el `rollback`. Documenta
+con Javadoc qué clases son persistentes, qué relaciones propagan operaciones y qué excepciones
+se lanzan.
+
+## Errores habituales
+
+- Confundir orientada a objetos con objeto-relacional.
+- Modificar un objeto fuera de una transacción y esperar que se guarde.
+- Olvidar el constructor sin argumentos en las entidades.
+- Cambiar las clases sin pensar en los objetos ya almacenados.
+- Creer que `==` sirve para comparar objetos cargados en sesiones distintas.
+
+## Ejercicios
+
+::::ejercicio{#ej-5-1 title="Clasificar tecnologías"}
+Indica si cada caso es orientado a objetos, objeto-relacional u ORM: (a) una tabla de
+PostgreSQL con una columna de tipo `direccion`; (b) Hibernate sobre MariaDB; (c) un fichero
+`.odb` de ObjectDB.
+
+:::solucion
+(a) Objeto-relacional. (b) ORM sobre base relacional. (c) Orientada a objetos.
+:::
+::::
+
+::::ejercicio{#ej-5-2 title="Diseñar tipos compuestos"}
+Crea un tipo `periodo` (inicio y fin) y una tabla `practicas` que lo use. Consulta las que
+empiezan a partir de 2027.
+
+:::solucion
+```sql
+DROP TABLE IF EXISTS practicas;
+DROP TYPE IF EXISTS periodo;
+
+CREATE TYPE periodo AS (inicio DATE, fin DATE);
+
+CREATE TABLE practicas (
+  id      INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  empresa VARCHAR(80) NOT NULL,
+  fechas  periodo,
+  CHECK ((fechas).fin >= (fechas).inicio)
+);
+
+INSERT INTO practicas (empresa, fechas)
+VALUES ('Acme', ROW('2027-03-01', '2027-06-15'));
+
+SELECT empresa, (fechas).inicio FROM practicas WHERE (fechas).inicio >= DATE '2027-01-01';
+```
+:::
+::::
+
+::::ejercicio{#ej-5-3 title="Navegación frente a JOIN"}
+Usando las clases del tema, muestra los nombres de los grupos de un profesor y explica qué SQL
+equivalente haría falta en un modelo relacional.
+
+:::solucion
+```java
+import jakarta.persistence.EntityManager;
+
+public class GruposDeProfesor {
+    public static void mostrar(EntityManager em, long id) {
+        Profesor p = em.find(Profesor.class, id);
+        if (p != null) p.getGrupos().forEach(g -> System.out.println(g.getNombre()));
+    }
+}
+```
+
+En relacional se necesitaría una tabla intermedia y un `JOIN`:
+
+```sql
+SELECT g.nombre
+FROM profesor_grupo pg JOIN grupos g ON g.id = pg.grupo_id
+WHERE pg.profesor_id = 1;
+```
+:::
+::::
+
+## Resumen
+
+- El desfase objeto-relacional nace de representar objetos con tablas.
+- Las bases orientadas a objetos guardan objetos con identidad, referencias y herencia.
+- Las objeto-relacionales amplían SQL con tipos complejos.
+- Con Jakarta Persistence se persisten, consultan y modifican objetos en transacciones.
+- Son soluciones de nicho: elígelas cuando el modelo de datos lo justifique.
